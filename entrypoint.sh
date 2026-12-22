@@ -25,6 +25,8 @@ if [[ "${resolved_path}" != "${workspace_root}" && "${resolved_path}" != "${work
   exit 1
 fi
 
+scan_path=".${resolved_path#"$workspace_root"}"
+
 if [[ "${verbose}" == "true" ]]; then
   verbose_flag="--verbose"
 else
@@ -43,4 +45,4 @@ if [[ "${output_type}" != "stdout" ]]; then
 fi
 
 clj-holmes fetch-rules -r "${rules_repository}"
-clj-holmes scan -p "${path}" "${fail_flag}" "${verbose_flag}" "${output_args[@]}"
+clj-holmes scan -p "${scan_path}" "${fail_flag}" "${verbose_flag}" "${output_args[@]}"

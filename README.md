@@ -2,8 +2,6 @@
 
 Action to execute [clj-holmes](https://github.com/clj-holmes/clj-holmes) in Clojure/Clojurescript projects.
 
-> Requires a Linux runner with Docker available (e.g. `ubuntu-latest`).
-
 # Getting Started
 Simply add the following snippet to your GitHub actions workflow.
 

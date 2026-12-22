@@ -25,33 +25,18 @@ inputs:
   path:
     description: 'Relative directory within the repository to run clj-holmes on'
     required: false
+    default: '.'
 
 runs:
-  using: 'composite'
-  steps:
-    - name: Run clj-holmes
-      shell: bash
-      env:
-        RULES_REPOSITORY: ${{ inputs.rules-repository }}
-        OUTPUT_TYPE: ${{ inputs.output-type }}
-        OUTPUT_FILE: ${{ inputs.output-file }}
-        FAIL_ON_RESULT: ${{ inputs.fail-on-result }}
-        VERBOSE: ${{ inputs.verbose }}
-        SCAN_PATH: ${{ inputs.path }}
-      run: |
-        docker run --rm \
-          -e GITHUB_TOKEN \
-          -v "$GITHUB_WORKSPACE:/workspace" \
-          -v "$GITHUB_ACTION_PATH/entrypoint.sh:/entrypoint.sh:ro" \
-          -w /workspace \
-          ghcr.io/clj-holmes/clj-holmes:main@sha256:5b0a8f133603cba891ca38d0ebe6f149ae0dcc89a01499af2027da88946f8887 \
-          /bin/bash /entrypoint.sh \
-            "$RULES_REPOSITORY" \
-            "$OUTPUT_TYPE" \
-            "$OUTPUT_FILE" \
-            "$FAIL_ON_RESULT" \
-            "$VERBOSE" \
-            "$SCAN_PATH"
+  using: 'docker'
+  image: 'Dockerfile'
+  args:
+    - ${{ inputs.rules-repository }}
+    - ${{ inputs.output-type }}
+    - ${{ inputs.output-file }}
+    - ${{ inputs.fail-on-result }}
+    - ${{ inputs.verbose }}
+    - ${{ inputs.path }}
 
 branding:
   color: gray-dark
