@@ -27,16 +27,32 @@ inputs:
     required: false
 
 runs:
-  using: 'docker'
-  image: 'Dockerfile'
-  args:
-    - ${{ inputs.rules-repository }}
-    - ${{ inputs.output-type }}
-    - ${{ inputs.output-file }}
-    - ${{ inputs.fail-on-result }}
-    - ${{ inputs.verbose }}
-    - ${{ inputs.path }}
+  using: 'composite'
+  steps:
+    - name: Run clj-holmes
+      shell: bash
+      env:
+        RULES_REPOSITORY: ${{ inputs.rules-repository }}
+        OUTPUT_TYPE: ${{ inputs.output-type }}
+        OUTPUT_FILE: ${{ inputs.output-file }}
+        FAIL_ON_RESULT: ${{ inputs.fail-on-result }}
+        VERBOSE: ${{ inputs.verbose }}
+        SCAN_PATH: ${{ inputs.path }}
+      run: |
+        docker run --rm \
+          -e GITHUB_TOKEN \
+          -v "$GITHUB_WORKSPACE:/workspace" \
+          -v "${{ github.action_path }}/entrypoint.sh:/entrypoint.sh:ro" \
+          -w /workspace \
+          ghcr.io/clj-holmes/clj-holmes:main \
+          /bin/bash /entrypoint.sh \
+            "$RULES_REPOSITORY" \
+            "$OUTPUT_TYPE" \
+            "$OUTPUT_FILE" \
+            "$FAIL_ON_RESULT" \
+            "$VERBOSE" \
+            "$SCAN_PATH"
 
 branding:
- color: gray-dark
- icon: shield
+  color: gray-dark
+  icon: shield
