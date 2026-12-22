@@ -23,7 +23,7 @@ inputs:
     required: false
     default: 'false'
   path:
-    description: 'Directory to run clj-holmes on'
+    description: 'Relative directory within the repository to run clj-holmes on'
     required: false
 
 runs:
@@ -42,9 +42,9 @@ runs:
         docker run --rm \
           -e GITHUB_TOKEN \
           -v "$GITHUB_WORKSPACE:/workspace" \
-          -v "${{ github.action_path }}/entrypoint.sh:/entrypoint.sh:ro" \
+          -v "$GITHUB_ACTION_PATH/entrypoint.sh:/entrypoint.sh:ro" \
           -w /workspace \
-          ghcr.io/clj-holmes/clj-holmes:main \
+          ghcr.io/clj-holmes/clj-holmes:main@sha256:5b0a8f133603cba891ca38d0ebe6f149ae0dcc89a01499af2027da88946f8887 \
           /bin/bash /entrypoint.sh \
             "$RULES_REPOSITORY" \
             "$OUTPUT_TYPE" \

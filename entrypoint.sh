@@ -6,10 +6,23 @@ output_type="$2"
 output_file="$3"
 fail_on_result="$4"
 verbose="$5"
-path="${6:-}"
+path="${6:-.}"
 
-if [[ -n "${path}" ]]; then
-  cd "${path}"
+if [[ "${path}" == /* ]]; then
+  echo "Scan path must be relative to the repository root: ${path}" >&2
+  exit 1
+fi
+
+if [[ ! -d "${path}" ]]; then
+  echo "Scan directory does not exist: ${path}" >&2
+  exit 1
+fi
+
+workspace_root="$(pwd -P)"
+resolved_path="$(cd -- "${path}" && pwd -P)"
+if [[ "${resolved_path}" != "${workspace_root}" && "${resolved_path}" != "${workspace_root}/"* ]]; then
+  echo "Scan path must stay within the workspace: ${path}" >&2
+  exit 1
 fi
 
 if [[ "${verbose}" == "true" ]]; then
@@ -30,4 +43,4 @@ if [[ "${output_type}" != "stdout" ]]; then
 fi
 
 clj-holmes fetch-rules -r "${rules_repository}"
-clj-holmes scan -p . "${fail_flag}" "${verbose_flag}" "${output_args[@]}"
+clj-holmes scan -p "${path}" "${fail_flag}" "${verbose_flag}" "${output_args[@]}"
