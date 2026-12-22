@@ -23,8 +23,9 @@ inputs:
     required: false
     default: 'false'
   path:
-    description: 'Directory to run clj-holmes on'
+    description: 'Relative directory within the repository to run clj-holmes on'
     required: false
+    default: '.'
 
 runs:
   using: 'docker'
@@ -38,5 +39,5 @@ runs:
     - ${{ inputs.path }}
 
 branding:
- color: gray-dark
- icon: shield
+  color: gray-dark
+  icon: shield
